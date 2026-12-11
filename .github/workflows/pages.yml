@@ -29,12 +29,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install ESP Web Tools
-        run: npm install --prefix /tmp/ewt esp-web-tools@10
       - name: Ambil firmware & susun situs
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          EWT_DIR: /tmp/ewt/node_modules/esp-web-tools/dist/web
         run: python scripts/build_site.py
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

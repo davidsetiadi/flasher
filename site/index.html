@@ -3,109 +3,149 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Web Flasher</title>
-<meta name="description" content="Flash firmware ESP32 langsung dari browser">
-<script type="module">
-  import("./vendor/esp-web-tools/install-button.js")
-    .catch(() => import("https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"));
-</script>
+<title>Web Flasher ESP</title>
+<meta name="description" content="Flash firmware ESP32 / ESP8266 apa saja langsung dari browser">
 <style>
-:root{--bg:#f5f6f8;--card:#fff;--tx:#18202a;--mut:#6a7380;--bd:#e2e5ea;--ac:#0f8a6b;--ac2:#e5f4ef;--warn:#b5432f;--wbg:#fbece8;--code:#eef0f3}
-@media (prefers-color-scheme:dark){:root{--bg:#111519;--card:#1a2027;--tx:#e5e8ec;--mut:#98a2ad;--bd:#2a323b;--ac:#34c597;--ac2:#163a30;--warn:#ff8a75;--wbg:#3a201c;--code:#232a32}}
+:root{--bg:#f5f6f8;--card:#fff;--tx:#18202a;--mut:#6a7380;--bd:#e2e5ea;--ac:#0f8a6b;--ac2:#e5f4ef;--warn:#b5432f;--wbg:#fbece8;--code:#eef0f3;--con:#12161b;--conTx:#d9dee4}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1317;--card:#181e25;--tx:#e5e8ec;--mut:#98a2ad;--bd:#29313a;--ac:#34c597;--ac2:#153a2f;--warn:#ff8a75;--wbg:#3a201c;--code:#222932;--con:#0b0e11}}
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx);line-height:1.55}
-.wrap{max-width:860px;margin:0 auto;padding:40px 18px 60px}
-h1{font-size:28px;margin:0 0 6px;font-weight:650;letter-spacing:-.01em}
-.sub{color:var(--mut);margin:0 0 28px}
-.grid{display:grid;gap:14px}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:20px}
-.card h2{margin:0;font-size:19px;font-weight:620}
-.meta{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}
-.pill{font-size:12px;padding:2px 9px;border-radius:999px;background:var(--code);color:var(--mut)}
-.pill.ac{background:var(--ac2);color:var(--ac)}
-.desc{margin:0 0 16px;color:var(--tx)}
-.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.btn{display:inline-block;font:inherit;font-size:15px;padding:10px 18px;border-radius:9px;border:1px solid var(--ac);background:var(--ac);color:#fff;cursor:pointer;text-decoration:none}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx);line-height:1.5;font-size:15px}
+.wrap{max-width:900px;margin:0 auto;padding:34px 16px 60px;display:grid;gap:14px}
+h1{font-size:26px;margin:0;font-weight:650;letter-spacing:-.01em}
+.sub{color:var(--mut);margin:4px 0 6px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:18px}
+.card h2{font-size:16px;margin:0 0 12px;font-weight:620;display:flex;align-items:center;gap:8px}
+.num{width:22px;height:22px;border-radius:50%;background:var(--ac2);color:var(--ac);font-size:12px;display:inline-flex;align-items:center;justify-content:center}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{font:inherit;font-size:14px;padding:9px 16px;border-radius:9px;border:1px solid var(--ac);background:var(--ac);color:#fff;cursor:pointer;text-decoration:none;display:inline-block}
 .btn.sec{background:transparent;color:var(--ac)}
-.btn:disabled{opacity:.5;cursor:default}
-.after{margin:14px 0 0;font-size:13px;color:var(--mut);background:var(--code);border-radius:8px;padding:9px 12px}
-.warn{background:var(--wbg);color:var(--warn);border-radius:10px;padding:12px 14px;margin-bottom:16px;display:none}
-section.help{margin-top:30px}
-section.help h3{font-size:16px;margin:22px 0 8px}
-ol,ul{padding-left:20px;margin:0}li{margin:4px 0}
-code{background:var(--code);padding:1px 6px;border-radius:5px;font-size:13px}
-footer{margin-top:36px;color:var(--mut);font-size:13px}
-footer a{color:var(--mut)}
+.btn.danger{background:transparent;color:var(--warn);border-color:var(--bd)}
+.btn:disabled{opacity:.45;cursor:default}
+select,input[type=text],input[type=number]{font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx)}
+label.chk{display:flex;gap:8px;align-items:center;font-size:14px}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:12px}
+.info div{background:var(--bg);border-radius:9px;padding:8px 11px}
+.info span{display:block;font-size:12px;color:var(--mut)}
+.info b{font-weight:600;font-size:14px;word-break:break-word}
+.tabs{display:inline-flex;background:var(--bg);border-radius:9px;padding:3px;margin-bottom:12px}
+.tabs button{font:inherit;font-size:14px;border:0;background:transparent;color:var(--mut);padding:7px 14px;border-radius:7px;cursor:pointer}
+.tabs button.on{background:var(--card);color:var(--tx);box-shadow:0 0 0 1px var(--bd)}
+.drop{border:1.5px dashed var(--bd);border-radius:12px;padding:20px;text-align:center;color:var(--mut);cursor:pointer}
+.drop.over{border-color:var(--ac);background:var(--ac2);color:var(--ac)}
+table{width:100%;border-collapse:collapse;margin-top:10px}
+td,th{padding:7px 5px;border-bottom:1px solid var(--bd);text-align:left;font-size:14px}
+th{font-size:12px;color:var(--mut);font-weight:500}
+td input{width:110px;font-family:ui-monospace,Consolas,monospace}
+.hint{color:var(--mut);font-size:12.5px;margin:8px 0 0}
+.alert{border-radius:9px;padding:9px 12px;font-size:14px;margin-top:10px}
+.alert.warn{background:var(--wbg);color:var(--warn)}
+.alert.ok{background:var(--ac2);color:var(--ac)}
+.prog{height:10px;background:var(--bg);border-radius:6px;overflow:hidden;margin-top:12px}
+.prog i{display:block;height:100%;width:0;background:var(--ac);transition:width .2s}
+.cat{display:grid;gap:10px}
+.cat .item{border:1px solid var(--bd);border-radius:11px;padding:12px 14px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.cat .item b{font-weight:600}
+.pill{font-size:11.5px;padding:1px 8px;border-radius:999px;background:var(--code);color:var(--mut);margin-left:6px}
+.pill.ac{background:var(--ac2);color:var(--ac)}
+#con{background:var(--con);color:var(--conTx);font-family:ui-monospace,Consolas,monospace;font-size:12.5px;height:300px;overflow:auto;border-radius:10px;padding:10px 12px;white-space:pre-wrap;word-break:break-all;margin-top:10px}
+#con .sys{color:#9b8cff}#con .err{color:#ff7b6b}#con .ok{color:#3fd29b}
+details{font-size:14px}details summary{cursor:pointer;font-weight:600}
+details ul,details ol{padding-left:20px}details li{margin:4px 0}
+code{background:var(--code);padding:1px 5px;border-radius:5px;font-size:12.5px}
+footer{color:var(--mut);font-size:13px;text-align:center}footer a{color:var(--mut)}
+.hide{display:none!important}
 </style>
 </head>
 <body>
 <div class="wrap">
-<h1 id="title">Web Flasher</h1>
-<p class="sub" id="subtitle">Flash firmware ESP32 langsung dari browser.</p>
+<header>
+<h1>Web Flasher ESP</h1>
+<p class="sub">Flash firmware ESP32 / ESP32-C3 / S3 / C6 / ESP8266 apa saja langsung dari browser, tanpa install apa pun.</p>
+<div class="alert warn hide" id="nows">Browser ini belum mendukung Web Serial. Buka halaman ini di <b>Google Chrome</b> atau <b>Microsoft Edge</b> versi desktop.</div>
+</header>
 
-<div class="warn" id="nows">Browser ini belum mendukung Web Serial. Buka halaman ini di <b>Google Chrome</b> atau <b>Microsoft Edge</b> versi desktop.</div>
-
-<div class="grid" id="devices"><div class="card">Memuat daftar firmware...</div></div>
-
-<section class="help">
-<h3>Cara flash</h3>
-<ol>
-<li>Colokkan board ke komputer dengan kabel USB data (bukan kabel charger saja).</li>
-<li>Klik <b>Install</b> pada firmware yang diinginkan, pilih port board (mis. <code>USB JTAG/serial debug unit</code> atau <code>COMx</code>), lalu klik <b>Connect</b>.</li>
-<li>Pilih <b>Install</b> lagi. Centang <b>Erase device</b> untuk instal bersih (pengaturan lama terhapus).</li>
-<li>Tunggu sampai 100%, lalu tekan tombol <b>RESET</b> di board.</li>
-</ol>
-<h3>Kalau port tidak muncul / gagal connect</h3>
-<ul>
-<li>Masuk mode download: tahan tombol <b>BOOT</b>, tekan &amp; lepas <b>RESET</b>, lalu lepas <b>BOOT</b>. Klik Install lagi.</li>
-<li>Tutup aplikasi lain yang sedang membuka port (Arduino IDE, Serial Monitor).</li>
-<li>Board dengan chip CH340/CP2102 butuh driver USB-serial di Windows. ESP32-C3/S3 USB native tidak perlu driver.</li>
-<li>Coba port USB lain atau kabel lain.</li>
-</ul>
-<h3>Lihat log</h3>
-<p>Setelah connect, menu <b>Logs &amp; Console</b> di jendela installer menampilkan output serial board.</p>
+<section class="card">
+<h2><span class="num">1</span>Hubungkan board</h2>
+<div class="row">
+<label>Baud flash
+<select id="baud"><option>115200</option><option>230400</option><option>460800</option><option selected>921600</option></select></label>
+<button class="btn" id="btnConn">Connect</button>
+<span class="hint" id="connHint" style="margin:0">Colokkan board lewat USB lalu klik Connect.</span>
+</div>
+<div class="info hide" id="chipInfo">
+<div><span>Chip</span><b id="iChip">-</b></div>
+<div><span>Fitur</span><b id="iFeat">-</b></div>
+<div><span>MAC</span><b id="iMac">-</b></div>
+<div><span>Flash</span><b id="iFlash">-</b></div>
+</div>
 </section>
 
-<footer id="foot"></footer>
+<section class="card">
+<h2><span class="num">2</span>Pilih firmware</h2>
+<div class="tabs"><button class="on" data-tab="file">File dari komputer</button><button data-tab="cat">Katalog</button></div>
+
+<div id="tab-file">
+<div class="drop" id="drop">Tarik file <b>.bin</b> ke sini, atau klik untuk memilih (bisa beberapa file)</div>
+<input type="file" id="fileIn" accept=".bin" multiple class="hide">
+<table id="ftable" class="hide"><thead><tr><th>File</th><th>Ukuran</th><th>Offset</th><th></th></tr></thead><tbody id="flist"></tbody></table>
+<p class="hint">Offset ditebak otomatis dari isi dan nama file. Merged/factory <code>0x0</code>. Arduino/PlatformIO: bootloader <code>0x0</code> (ESP32 &amp; S2: <code>0x1000</code>), partitions <code>0x8000</code>, boot_app0 <code>0xe000</code>, aplikasi <code>0x10000</code>.</p>
 </div>
 
-<script>
-if (!('serial' in navigator)) document.getElementById('nows').style.display = 'block';
-const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function fmtDate(iso) {
-  if (!iso) return '';
-  return new Date(iso).toLocaleString('id-ID', {day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit'});
-}
-fetch('catalog.json', {cache: 'no-store'}).then(r => r.json()).then(cat => {
-  document.title = cat.title || 'Web Flasher';
-  document.getElementById('title').textContent = cat.title || 'Web Flasher';
-  if (cat.subtitle) document.getElementById('subtitle').textContent = cat.subtitle;
-  const box = document.getElementById('devices');
-  box.innerHTML = cat.devices.map(d => `
-    <div class="card">
-      <h2>${esc(d.name)}</h2>
-      <div class="meta">
-        <span class="pill ac">${esc(d.chip)}</span>
-        ${d.board ? `<span class="pill">${esc(d.board)}</span>` : ''}
-        ${d.ok ? `<span class="pill">${esc(d.version)}</span><span class="pill">diperbarui ${esc(fmtDate(d.updated))}</span><span class="pill">${(d.size/1024).toFixed(0)} KB</span>` : '<span class="pill">firmware belum tersedia</span>'}
-      </div>
-      <p class="desc">${esc(d.description)}</p>
-      <div class="actions">
-        ${d.ok ? `<esp-web-install-button manifest="${esc(d.manifest)}">
-            <button slot="activate" class="btn">Install</button>
-            <span slot="unsupported"><button class="btn" disabled>Install</button> Gunakan Chrome/Edge desktop</span>
-            <span slot="not-allowed"><button class="btn" disabled>Install</button> Buka lewat HTTPS</span>
-          </esp-web-install-button>
-          <a class="btn sec" href="${esc(d.download)}" download>Unduh .bin</a>` : '<button class="btn" disabled>Install</button>'}
-        <a class="btn sec" href="https://github.com/${esc(d.repo)}" target="_blank" rel="noopener">Source</a>
-      </div>
-      ${d.after_flash ? `<p class="after">Setelah flash: ${esc(d.after_flash)}</p>` : ''}
-    </div>`).join('');
-  document.getElementById('foot').innerHTML =
-    `Diperbarui ${esc(fmtDate(cat.built_at))} · Ditenagai <a href="https://esphome.github.io/esp-web-tools/" target="_blank" rel="noopener">ESP Web Tools</a> · <a href="https://github.com/${esc(cat.owner)}/flasher" target="_blank" rel="noopener">github.com/${esc(cat.owner)}/flasher</a>`;
-}).catch(() => {
-  document.getElementById('devices').innerHTML = '<div class="card">Gagal memuat catalog.json</div>';
-});
-</script>
+<div id="tab-cat" class="hide">
+<div class="cat" id="catList"><p class="hint">Memuat katalog...</p></div>
+</div>
+<div id="fileWarn"></div>
+</section>
+
+<section class="card">
+<h2><span class="num">3</span>Flash</h2>
+<div class="row">
+<label class="chk"><input type="checkbox" id="eraseAll"> Hapus seluruh flash dulu (instal bersih)</label>
+</div>
+<div class="row" style="margin-top:12px">
+<button class="btn" id="btnFlash" disabled>Flash firmware</button>
+<button class="btn danger" id="btnErase" disabled>Erase flash saja</button>
+<button class="btn sec" id="btnReset" disabled>Reset board</button>
+</div>
+<div class="prog"><i id="prog"></i></div>
+<p class="hint" id="progTxt">Belum mulai.</p>
+</section>
+
+<section class="card">
+<h2>Console</h2>
+<div class="row">
+<label>Baud monitor
+<select id="monBaud"><option>9600</option><option>57600</option><option selected>115200</option><option>230400</option><option>460800</option><option>921600</option></select></label>
+<button class="btn sec" id="btnMon">Buka serial monitor</button>
+<button class="btn sec" id="btnMonReset" disabled>Reset</button>
+<button class="btn sec" id="btnClear">Bersihkan</button>
+<button class="btn sec" id="btnSave">Simpan log</button>
+</div>
+<div id="con"></div>
+<div class="row" style="margin-top:8px">
+<input type="text" id="sendTxt" placeholder="Kirim teks ke board..." style="flex:1;min-width:200px" disabled>
+<select id="eol"><option value="\n">LF</option><option value="\r\n">CR+LF</option><option value="">Tanpa</option></select>
+<button class="btn sec" id="btnSend" disabled>Kirim</button>
+</div>
+</section>
+
+<section class="card">
+<details>
+<summary>Bantuan &amp; troubleshooting</summary>
+<ol>
+<li>Pakai kabel USB <b>data</b>, bukan kabel charger saja.</li>
+<li>Klik <b>Connect</b>, pilih port board (mis. <code>USB JTAG/serial debug unit</code>, <code>CP210x</code>, <code>CH340</code>, atau <code>COMx</code>).</li>
+<li>Kalau gagal connect: tahan tombol <b>BOOT</b>, tekan &amp; lepas <b>RESET</b>, lalu lepas <b>BOOT</b>, kemudian Connect lagi.</li>
+<li>Tutup Arduino IDE / serial monitor lain yang sedang memakai port yang sama.</li>
+<li>Board CH340/CP2102 di Windows butuh driver USB-serial. ESP32-C3/S3/C6 USB native tidak perlu driver.</li>
+<li>Kalau gagal di tengah jalan, turunkan baud flash ke 460800 atau 115200.</li>
+<li>Setelah flash, ESP32-C3/S3 USB native akan ganti port sebentar. Untuk melihat log, klik <b>Buka serial monitor</b> dan pilih port-nya lagi.</li>
+</ol>
+</details>
+</section>
+
+<footer>Ditenagai <a href="https://github.com/espressif/esptool-js" target="_blank" rel="noopener">esptool-js</a> · <a href="https://github.com/davidsetiadi/flasher" target="_blank" rel="noopener">github.com/davidsetiadi/flasher</a> · <span id="built"></span></footer>
+</div>
+<script type="module" src="app.js"></script>
 </body>
 </html>

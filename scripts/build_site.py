@@ -26,11 +26,6 @@ def main():
     cfg = json.load(open(os.path.join(ROOT, "devices.json"), encoding="utf-8"))
     shutil.rmtree(OUT, ignore_errors=True)
     shutil.copytree(os.path.join(ROOT, "site"), OUT)
-    # ESP Web Tools di-host sendiri (hasil npm install di workflow), fallback ke CDN di index.html
-    ewt = os.environ.get("EWT_DIR")
-    if ewt and os.path.isdir(ewt):
-        shutil.copytree(ewt, os.path.join(OUT, "vendor", "esp-web-tools"))
-        print("[OK] ESP Web Tools disalin ke vendor/")
     os.makedirs(os.path.join(OUT, "manifests"), exist_ok=True)
     catalog = {k: v for k, v in cfg.items() if k != "devices"}
     catalog["devices"] = []

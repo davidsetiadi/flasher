@@ -1,14 +1,28 @@
 # Web Flasher
 
-Flash firmware ESP32 langsung dari browser (Chrome/Edge desktop) memakai [ESP Web Tools](https://esphome.github.io/esp-web-tools/).
+Flash firmware ESP32 / ESP32-C3 / S2 / S3 / C6 / H2 / ESP8266 **apa saja** langsung dari browser (Chrome/Edge desktop), memakai [esptool-js](https://github.com/espressif/esptool-js).
 
 **Link:** https://davidsetiadi.github.io/flasher/
 
+## Fitur
+
+- **Connect** mendeteksi chip, fitur, MAC, dan ukuran flash secara otomatis.
+- **File dari komputer**: tarik satu atau beberapa file `.bin`. Offset ditebak otomatis dari isi dan nama file, dan bisa diubah manual:
+  - merged/factory di `0x0`
+  - bootloader di `0x0` (ESP32/S2: `0x1000`)
+  - partitions di `0x8000`
+  - boot_app0 di `0xe000`
+  - aplikasi di `0x10000`
+- Peringatan muncul kalau offset saling menimpa, atau kalau firmware dibuat untuk chip yang berbeda dari board yang terhubung.
+- **Katalog**: firmware siap pakai dari repo-repo saya (lihat `devices.json`).
+- Tersedia instal bersih (erase all), erase flash saja, dan reset board.
+- **Serial monitor**: pilih baud, kirim teks, reset, dan simpan log.
+
 ## Cara kerja
 
-- `devices.json` berisi daftar firmware: repo sumber, tag release, nama file `.bin`, chip, dan offset.
-- Workflow `Deploy flasher` mengunduh `.bin` terbaru dari GitHub Releases setiap repo, membuat manifest ESP Web Tools, lalu mendeploy ke GitHub Pages.
-- Workflow ini berjalan saat ada push ke `main`, dijalankan manual (Actions → Run workflow), terjadwal tiap 3 jam, atau dipicu `repository_dispatch` (`firmware-updated`) dari repo firmware.
+- `site/` berisi halaman flasher (`index.html` dan `app.js`). esptool-js disimpan di `site/vendor/` supaya tidak bergantung pada CDN.
+- Workflow `Deploy flasher` mengunduh `.bin` terbaru dari GitHub Releases setiap repo di `devices.json` ke dalam katalog, lalu mendeploy ke GitHub Pages.
+- Workflow ini berjalan saat ada push ke `main`, dijalankan manual, terjadwal tiap 3 jam, atau dipicu `repository_dispatch` (`firmware-updated`).
 
 ## Menambah firmware baru
 
