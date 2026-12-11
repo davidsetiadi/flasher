@@ -1,0 +1,19 @@
+{
+  "title": "Web Flasher",
+  "subtitle": "Flash firmware ESP32 langsung dari browser — tanpa install apa pun.",
+  "owner": "davidsetiadi",
+  "devices": [
+    {
+      "id": "auto_feeder",
+      "name": "Auto Feeder",
+      "description": "Pemberi pakan ikan otomatis: jadwal & takaran dari web, RTC DS3231, sensor level JSN-SR04T, display TM1637, servo, buzzer.",
+      "chip": "ESP32-C3",
+      "board": "ESP32-C3 SuperMini",
+      "repo": "davidsetiadi/auto_feeder_esp32",
+      "tag": "latest",
+      "asset": "auto_feeder_esp32c3_factory.bin",
+      "offset": 0,
+      "after_flash": "Sambungkan HP ke WiFi AutoFeeder-XXXX (password pakan1234), lalu buka http://192.168.4.1"
+    }
+  ]
+}

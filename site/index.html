@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Web Flasher</title>
+<meta name="description" content="Flash firmware ESP32 langsung dari browser">
+<script type="module">
+  import("./vendor/esp-web-tools/install-button.js")
+    .catch(() => import("https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"));
+</script>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--tx:#18202a;--mut:#6a7380;--bd:#e2e5ea;--ac:#0f8a6b;--ac2:#e5f4ef;--warn:#b5432f;--wbg:#fbece8;--code:#eef0f3}
+@media (prefers-color-scheme:dark){:root{--bg:#111519;--card:#1a2027;--tx:#e5e8ec;--mut:#98a2ad;--bd:#2a323b;--ac:#34c597;--ac2:#163a30;--warn:#ff8a75;--wbg:#3a201c;--code:#232a32}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx);line-height:1.55}
+.wrap{max-width:860px;margin:0 auto;padding:40px 18px 60px}
+h1{font-size:28px;margin:0 0 6px;font-weight:650;letter-spacing:-.01em}
+.sub{color:var(--mut);margin:0 0 28px}
+.grid{display:grid;gap:14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:20px}
+.card h2{margin:0;font-size:19px;font-weight:620}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}
+.pill{font-size:12px;padding:2px 9px;border-radius:999px;background:var(--code);color:var(--mut)}
+.pill.ac{background:var(--ac2);color:var(--ac)}
+.desc{margin:0 0 16px;color:var(--tx)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{display:inline-block;font:inherit;font-size:15px;padding:10px 18px;border-radius:9px;border:1px solid var(--ac);background:var(--ac);color:#fff;cursor:pointer;text-decoration:none}
+.btn.sec{background:transparent;color:var(--ac)}
+.btn:disabled{opacity:.5;cursor:default}
+.after{margin:14px 0 0;font-size:13px;color:var(--mut);background:var(--code);border-radius:8px;padding:9px 12px}
+.warn{background:var(--wbg);color:var(--warn);border-radius:10px;padding:12px 14px;margin-bottom:16px;display:none}
+section.help{margin-top:30px}
+section.help h3{font-size:16px;margin:22px 0 8px}
+ol,ul{padding-left:20px;margin:0}li{margin:4px 0}
+code{background:var(--code);padding:1px 6px;border-radius:5px;font-size:13px}
+footer{margin-top:36px;color:var(--mut);font-size:13px}
+footer a{color:var(--mut)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1 id="title">Web Flasher</h1>
+<p class="sub" id="subtitle">Flash firmware ESP32 langsung dari browser.</p>
+
+<div class="warn" id="nows">Browser ini belum mendukung Web Serial. Buka halaman ini di <b>Google Chrome</b> atau <b>Microsoft Edge</b> versi desktop.</div>
+
+<div class="grid" id="devices"><div class="card">Memuat daftar firmware...</div></div>
+
+<section class="help">
+<h3>Cara flash</h3>
+<ol>
+<li>Colokkan board ke komputer dengan kabel USB data (bukan kabel charger saja).</li>
+<li>Klik <b>Install</b> pada firmware yang diinginkan, pilih port board (mis. <code>USB JTAG/serial debug unit</code> atau <code>COMx</code>), lalu klik <b>Connect</b>.</li>
+<li>Pilih <b>Install</b> lagi. Centang <b>Erase device</b> untuk instal bersih (pengaturan lama terhapus).</li>
+<li>Tunggu sampai 100%, lalu tekan tombol <b>RESET</b> di board.</li>
+</ol>
+<h3>Kalau port tidak muncul / gagal connect</h3>
+<ul>
+<li>Masuk mode download: tahan tombol <b>BOOT</b>, tekan &amp; lepas <b>RESET</b>, lalu lepas <b>BOOT</b>. Klik Install lagi.</li>
+<li>Tutup aplikasi lain yang sedang membuka port (Arduino IDE, Serial Monitor).</li>
+<li>Board dengan chip CH340/CP2102 butuh driver USB-serial di Windows. ESP32-C3/S3 USB native tidak perlu driver.</li>
+<li>Coba port USB lain atau kabel lain.</li>
+</ul>
+<h3>Lihat log</h3>
+<p>Setelah connect, menu <b>Logs &amp; Console</b> di jendela installer menampilkan output serial board.</p>
+</section>
+
+<footer id="foot"></footer>
+</div>
+
+<script>
+if (!('serial' in navigator)) document.getElementById('nows').style.display = 'block';
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function fmtDate(iso) {
+  if (!iso) return '';
+  return new Date(iso).toLocaleString('id-ID', {day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit'});
+}
+fetch('catalog.json', {cache: 'no-store'}).then(r => r.json()).then(cat => {
+  document.title = cat.title || 'Web Flasher';
+  document.getElementById('title').textContent = cat.title || 'Web Flasher';
+  if (cat.subtitle) document.getElementById('subtitle').textContent = cat.subtitle;
+  const box = document.getElementById('devices');
+  box.innerHTML = cat.devices.map(d => `
+    <div class="card">
+      <h2>${esc(d.name)}</h2>
+      <div class="meta">
+        <span class="pill ac">${esc(d.chip)}</span>
+        ${d.board ? `<span class="pill">${esc(d.board)}</span>` : ''}
+        ${d.ok ? `<span class="pill">${esc(d.version)}</span><span class="pill">diperbarui ${esc(fmtDate(d.updated))}</span><span class="pill">${(d.size/1024).toFixed(0)} KB</span>` : '<span class="pill">firmware belum tersedia</span>'}
+      </div>
+      <p class="desc">${esc(d.description)}</p>
+      <div class="actions">
+        ${d.ok ? `<esp-web-install-button manifest="${esc(d.manifest)}">
+            <button slot="activate" class="btn">Install</button>
+            <span slot="unsupported"><button class="btn" disabled>Install</button> Gunakan Chrome/Edge desktop</span>
+            <span slot="not-allowed"><button class="btn" disabled>Install</button> Buka lewat HTTPS</span>
+          </esp-web-install-button>
+          <a class="btn sec" href="${esc(d.download)}" download>Unduh .bin</a>` : '<button class="btn" disabled>Install</button>'}
+        <a class="btn sec" href="https://github.com/${esc(d.repo)}" target="_blank" rel="noopener">Source</a>
+      </div>
+      ${d.after_flash ? `<p class="after">Setelah flash: ${esc(d.after_flash)}</p>` : ''}
+    </div>`).join('');
+  document.getElementById('foot').innerHTML =
+    `Diperbarui ${esc(fmtDate(cat.built_at))} · Ditenagai <a href="https://esphome.github.io/esp-web-tools/" target="_blank" rel="noopener">ESP Web Tools</a> · <a href="https://github.com/${esc(cat.owner)}/flasher" target="_blank" rel="noopener">github.com/${esc(cat.owner)}/flasher</a>`;
+}).catch(() => {
+  document.getElementById('devices').innerHTML = '<div class="card">Gagal memuat catalog.json</div>';
+});
+</script>
+</body>
+</html>
