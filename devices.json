@@ -14,6 +14,18 @@
       "asset": "auto_feeder_esp32c3_factory.bin",
       "offset": 0,
       "after_flash": "Sambungkan HP ke WiFi AutoFeeder-XXXX (password pakan1234), lalu buka http://192.168.4.1"
+    },
+    {
+      "id": "ph_node",
+      "name": "Node pH (Wemos D1 mini)",
+      "description": "Sensor pH terisolasi untuk kolam bioflok: PH-4502C ke A0 (divider 1k/2k), kirim data ke API lewat WiFi, kalibrasi via Serial.",
+      "chip": "ESP8266",
+      "board": "Wemos D1 mini",
+      "repo": "davidsetiadi/wemosD1Mini_ph",
+      "tag": "latest",
+      "asset": "ph_node_d1mini.bin",
+      "offset": 0,
+      "after_flash": "Sambungkan HP ke WiFi PH-Node-Setup, buka http://192.168.4.1, isi WiFi dan URL API, lalu Save"
     }
   ]
 }
