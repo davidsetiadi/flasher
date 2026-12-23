@@ -131,10 +131,29 @@ function guessOffset(name, data) {
   if (/partition/.test(n)) return 0x8000;
   if (/bootloader/.test(n)) return bootOff;
   if (/merged|factory|full|flash_image|combined/.test(n)) return 0x0;
+  const kind = imageKind(data);
+  if (kind === "app") return state.chip === "ESP8266" ? 0x0 : 0x10000;   // aplikasi saja
+  if (kind === "boot") return bootOff;
   if (data[0] === 0xe9 && data.length < 0x8000) return bootOff;    // image kecil = bootloader
   if (state.chip === "ESP8266") return 0x0;
   return 0x10000;                               // aplikasi
 }
+
+// Jenis image ESP: "app" (punya segmen di flash-mapped DROM/IROM) atau "boot" (bootloader, hanya RAM)
+function imageKind(data) {
+  if (data.length < 24 || data[0] !== 0xe9) return null;
+  const u32 = (o) => (data[o] | (data[o + 1] << 8) | (data[o + 2] << 16) | (data[o + 3] << 24)) >>> 0;
+  const n = data[1];
+  let off = 24, app = false;
+  for (let i = 0; i < n && off + 8 <= data.length; i++) {
+    const load = u32(off), len = u32(off + 4);
+    if ((load >= 0x3c000000 && load < 0x3e000000) || (load >= 0x42000000 && load < 0x44000000) ||
+        (load >= 0x3f400000 && load < 0x3f800000) || (load >= 0x400c2000 && load < 0x40c00000 && load !== 0)) app = true;
+    off += 8 + len;
+  }
+  return app ? "app" : "boot";
+}
+const bootOffset = () => (state.chip === "ESP32" || state.chip === "ESP32-S2" ? 0x1000 : 0x0);
 
 function imageChip(data) {
   if (data.length < 16 || data[0] !== 0xe9) return null;
@@ -174,8 +193,23 @@ function renderFiles() {
   refreshButtons();
 }
 
+let fileErrors = 0;
 function checkFiles() {
   const msgs = [];
+  const errs = [];
+  if (state.chip !== "ESP8266") {
+    state.files.forEach((f) => {
+      const kind = imageKind(f.data);
+      const merged = f.data.length > 0x8001 && f.data[0x8000] === 0xaa && f.data[0x8001] === 0x50;
+      if (kind === "app" && !merged && f.offset < 0x8000)
+        errs.push(`${f.name} adalah file APLIKASI, tidak boleh di ${hex(f.offset)} (tempat bootloader). Taruh di 0x10000 bersama bootloader, partitions & boot_app0, atau pakai file factory/merged di 0x0. Kalau diteruskan, board akan restart terus.`);
+    });
+    const hasApp = state.files.some((f) => imageKind(f.data) === "app" || (f.data.length > 0x8001 && f.data[0x8000] === 0xaa));
+    const hasBoot = state.files.some((f) => f.offset === bootOffset() && imageKind(f.data) === "boot") ||
+                    state.files.some((f) => f.offset === 0 && f.data.length > 0x8001 && f.data[0x8000] === 0xaa);
+    if (hasApp && !hasBoot && $("eraseAll").checked)
+      msgs.push("\"Hapus seluruh flash\" dicentang tapi tidak ada bootloader di daftar file. Board tidak akan bisa boot. Pakai file factory/merged, atau tambahkan bootloader.bin, partitions.bin & boot_app0.bin.");
+  }
   const fs = [...state.files].sort((a, b) => a.offset - b.offset);
   for (let i = 1; i < fs.length; i++) {
     if (fs[i - 1].offset + fs[i - 1].data.length > fs[i].offset)
@@ -187,7 +221,10 @@ function checkFiles() {
     if (state.chip && id !== null && ID_NAMES[id] && state.chip !== "ESP8266" && ID_NAMES[id] !== state.chip)
       msgs.push(`${f.name} dibuat untuk ${ID_NAMES[id]}, tapi board yang terhubung ${state.chip}.`);
   });
-  $("fileWarn").innerHTML = msgs.map((m) => `<div class="alert warn">${esc(m)}</div>`).join("");
+  fileErrors = errs.length;
+  $("fileWarn").innerHTML = errs.map((m) => `<div class="alert warn"><b>Tidak bisa flash:</b> ${esc(m)}</div>`).join("") +
+    msgs.map((m) => `<div class="alert warn">${esc(m)}</div>`).join("");
+  $("btnFlash").disabled = $("btnFlash").disabled || fileErrors > 0;
 }
 
 const drop = $("drop");
@@ -235,6 +272,8 @@ loadCatalog();
 // ---------------- Flash / erase / reset ----------------
 $("btnFlash").onclick = async () => {
   if (!state.loader || !state.files.length) return;
+  checkFiles();
+  if (fileErrors) { err("Flash dibatalkan: perbaiki offset file dulu (lihat peringatan merah)."); return; }
   state.busy = true; refreshButtons();
   const files = [...state.files].sort((a, b) => a.offset - b.offset);
   const total = files.reduce((s, f) => s + f.data.length, 0);
@@ -287,6 +326,7 @@ function confirmErase() {
 }
 
 $("btnReset").onclick = () => disconnect(true);
+$("eraseAll").onchange = () => checkFiles();
 
 // ---------------- Serial monitor ----------------
 async function openMonitor() {
